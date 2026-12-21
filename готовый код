@@ -1,0 +1,117 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <locale.h>
+
+int inputMatrix(int** M, int n, int m);
+int fillRandomMatrix(int** M, int n, int m);
+int processMatrix(int** M, int n, int m);
+
+int main() {
+    setlocale(LC_ALL, ".UTF8");
+    srand((unsigned int)time(NULL));
+
+    int n, m, choice;
+    int** M;
+
+    printf("*******************************************************************************\n");
+    printf("* Курсовой проект по дисциплине: \"Основы программирования и алгоритмизации\" *\n");
+    printf("* Тема: \"Реализация динамического многомерного массива\"                     *\n");
+    printf("* Выполнил: Крупский П.К., группа боти-262                                    *\n");
+    printf("*******************************************************************************\n");
+
+    while (1) {
+        printf("\nМЕНЮ\n");
+        printf("1. Ввести матрицу вручную\n");
+        printf("2. Сгенерировать случайные числа в матрицу\n");
+        printf("3. Выйти из программы\n");
+        printf("Ваш выбор: ");
+        scanf("%d", &choice);
+
+        if (choice == 3) {
+            printf("Выход из программы.\n");
+            break;
+        }
+
+        printf("Введите количество строк N: ");
+        scanf("%d", &n);
+        printf("Введите количество столбцов M: ");
+        scanf("%d", &m);
+
+        M = (int**)malloc(n * sizeof(int*));
+
+        for (int i = 0; i < n; i++) {
+            M[i] = (int*)malloc(m * sizeof(int));
+        }
+
+        if (choice == 1) {
+            printf("Введите элементы матрицы (%d x %d):\n", n, m);
+            inputMatrix(M, n, m);
+        } else {
+            fillRandomMatrix(M, n, m);
+        }
+
+        printf("\nИсходная матрица:\n");
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                printf("%4d ", M[i][j]);
+            }
+            printf("\n");
+        }
+
+        printf("\nПолученная матрица:\n");
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                printf("%4d ", M[i][j]);
+            }
+            printf("\n");
+        }
+    }
+
+    return 0;
+}
+
+int inputMatrix(int** M, int n, int m) {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            scanf("%d", &M[i][j]);
+        }
+    }
+    return 0;
+}
+
+int fillRandomMatrix(int** M, int n, int m) {
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            M[i][j] = rand() % 51 - 25;
+        }
+    }
+    return 0;
+}
+
+int processMatrix(int** M, int n, int m) {
+    int* temp_row = (int*)malloc(m * sizeof(int));
+
+    for (int i = 0; i < n; i++) {
+        int max_idx = 0;
+        int min_idx = 0;
+
+        for (int j = 0; j < m; j++) {
+            temp_row[j] = M[i][j];
+            if (temp_row[j] > temp_row[max_idx]) max_idx = j;
+            if (temp_row[j] < temp_row[min_idx]) min_idx = j;
+        }
+
+        M[i][0] = temp_row[max_idx];
+        M[i][max_idx] = temp_row[0];
+
+        int actual_min_pos = (min_idx == 0) ? max_idx : min_idx;
+
+        int temp = M[i][m - 1];
+        M[i][m - 1] = M[i][actual_min_pos];
+        M[i][actual_min_pos] = temp;
+    }
+
+    return 0;
+}
