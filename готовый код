@@ -43,7 +43,6 @@ int main() {
             }
 
             if (choice == 1) {
-                printf("Введите элементы матрицы (%d x %d):\n", n, m);
                 inputMatrix(M, n, m);
             } else {
                 fillRandomMatrix(M, n, m);
@@ -77,6 +76,7 @@ int main() {
 /* Ввод элементов матрицы с клавиатуры */
 int inputMatrix(int** M, int n, int m) {
     int i, j;
+    printf("Введите элементы матрицы (%d x %d):\n", n, m);
     for (i = 0; i < n; i++) {
         for (j = 0; j < m; j++) {
             scanf("%d", &M[i][j]);
