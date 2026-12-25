@@ -6,12 +6,17 @@
 
 int inputMatrix(int** M, int n, int m);
 int fillRandomMatrix(int** M, int n, int m);
+int readFileMatrix(int** M, int n, int m, char* filename);
+int printMatrix(int** M, int n, int m);
 int processMatrix(int** M, int n, int m);
+int sortMatrix(int** M, int n, int m);
 
 int main() {
     int n, m, choice;
-    int i, j;
+    int i;
     int** M;
+    char filename[100];
+    FILE* f;
 
     setlocale(LC_ALL, ".UTF8");
     srand(time(NULL));
@@ -26,7 +31,8 @@ int main() {
         printf("\nМЕНЮ:\n");
         printf("1. Ввести матрицу вручную\n");
         printf("2. Сгенерировать случайные числа в матрицу\n");
-        printf("3. Выйти из программы\n");
+        printf("3. Прочитать матрицу из файла\n");
+        printf("4. Выйти из программы\n");
         printf("Ваш выбор: ");
         scanf("%d", &choice);
 
@@ -49,25 +55,65 @@ int main() {
             }
 
             printf("\nИсходная матрица:\n");
-            for (i = 0; i < n; i++) {
-                for (j = 0; j < m; j++) {
-                    printf("%4d ", M[i][j]);
-                }
-                printf("\n");
-            }
+            printMatrix(M, n, m);
 
             /* Обработка матрицы */
             processMatrix(M, n, m);
 
             printf("\nПолученная матрица:\n");
+            printMatrix(M, n, m);
+
+            /* Сортировка строк матрицы */
+            sortMatrix(M, n, m);
+
+            printf("\nОтсортированная матрица:\n");
+            printMatrix(M, n, m);
+
+            /* Освобождение динамической памяти */
             for (i = 0; i < n; i++) {
-                for (j = 0; j < m; j++) {
-                    printf("%4d ", M[i][j]);
-                }
-                printf("\n");
+                free(M[i]);
             }
+            free(M);
         }
-    } while (choice != 3);
+        else if (choice == 3) {
+            printf("Введите имя файла (например, input.txt): ");
+            scanf("%s", filename);
+
+            f = fopen(filename, "r");
+            /* Считываем размеры матрицы из начала файла */
+            fscanf(f, "%d %d", &n, &m);
+            fclose(f);
+
+            /* Выделение динамической памяти под матрицу */
+            M = (int**)malloc(n * sizeof(int*));
+            for (i = 0; i < n; i++) {
+                M[i] = (int*)malloc(m * sizeof(int));
+            }
+
+            readFileMatrix(M, n, m, filename);
+
+            printf("\nИсходная матрица:\n");
+            printMatrix(M, n, m);
+
+            /* Обработка матрицы */
+            processMatrix(M, n, m);
+
+            printf("\nПолученная матрица:\n");
+            printMatrix(M, n, m);
+
+            /* Сортировка строк матрицы */
+            sortMatrix(M, n, m);
+
+            printf("\nОтсортированная матрица:\n");
+            printMatrix(M, n, m);
+
+            /* Освобождение динамической памяти */
+            for (i = 0; i < n; i++) {
+                free(M[i]);
+            }
+            free(M);
+        }
+    } while (choice != 4);
 
     printf("Выход из программы.\n");
     return 0;
@@ -92,6 +138,35 @@ int fillRandomMatrix(int** M, int n, int m) {
         for (j = 0; j < m; j++) {
             M[i][j] = rand() % 51 - 25;
         }
+    }
+    return 0;
+}
+
+/* Чтение элементов матрицы из текстового файла */
+int readFileMatrix(int** M, int n, int m, char* filename) {
+    int i, j, temp_n, temp_m;
+    FILE* f = fopen(filename, "r");
+    
+    /* Пропускаем первые два числа (размеры матрицы) */
+    fscanf(f, "%d %d", &temp_n, &temp_m);
+    
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < m; j++) {
+            fscanf(f, "%d", &M[i][j]);
+        }
+    }
+    fclose(f);
+    return 0;
+}
+
+/* Вывод элементов матрицы на экран */
+int printMatrix(int** M, int n, int m) {
+    int i, j;
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < m; j++) {
+            printf("%4d ", M[i][j]);
+        }
+        printf("\n");
     }
     return 0;
 }
@@ -128,6 +203,27 @@ int processMatrix(int** M, int n, int m) {
         temp = M[i][m - 1];
         M[i][m - 1] = M[i][min_idx];
         M[i][min_idx] = temp;
+    }
+
+    return 0;
+}
+
+/* Полная сортировка каждой строки матрицы по убыванию (метод выбора) */
+int sortMatrix(int** M, int n, int m) {
+    int i, j, k, max_idx, temp;
+
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < m - 1; j++) {
+            max_idx = j;
+            for (k = j + 1; k < m; k++) {
+                if (M[i][k] > M[i][max_idx]) {
+                    max_idx = k;
+                }
+            }
+            temp = M[i][j];
+            M[i][j] = M[i][max_idx];
+            M[i][max_idx] = temp;
+        }
     }
 
     return 0;
