@@ -6,11 +6,12 @@
 
 int inputMatrix(int** M, int n, int m);
 int fillRandomMatrix(int** M, int n, int m);
+int printMatrix(int** M, int n, int m);
 int processMatrix(int** M, int n, int m);
 
 int main() {
     int n, m, choice;
-    int i, j;
+    int i;
     int** M;
 
     setlocale(LC_ALL, ".UTF8");
@@ -49,23 +50,13 @@ int main() {
             }
 
             printf("\nИсходная матрица:\n");
-            for (i = 0; i < n; i++) {
-                for (j = 0; j < m; j++) {
-                    printf("%4d ", M[i][j]);
-                }
-                printf("\n");
-            }
+            printMatrix(M, n, m);
 
             /* Обработка матрицы */
             processMatrix(M, n, m);
 
             printf("\nПолученная матрица:\n");
-            for (i = 0; i < n; i++) {
-                for (j = 0; j < m; j++) {
-                    printf("%4d ", M[i][j]);
-                }
-                printf("\n");
-            }
+            printMatrix(M, n, m);
         }
     } while (choice != 3);
 
@@ -92,6 +83,18 @@ int fillRandomMatrix(int** M, int n, int m) {
         for (j = 0; j < m; j++) {
             M[i][j] = rand() % 51 - 25;
         }
+    }
+    return 0;
+}
+
+/* Вывод элементов матрицы на экран */
+int printMatrix(int** M, int n, int m) {
+    int i, j;
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < m; j++) {
+            printf("%4d ", M[i][j]);
+        }
+        printf("\n");
     }
     return 0;
 }
@@ -132,4 +135,5 @@ int processMatrix(int** M, int n, int m) {
 
     return 0;
 }
+
 
