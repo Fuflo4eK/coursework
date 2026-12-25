@@ -12,7 +12,7 @@ int** processMatrix(int** M, int n, int m);
 int main() {
     int n, m, choice;
     int i;
-    int** M;
+    int** M = NULL;
 
     setlocale(LC_ALL, ".UTF8");
     srand(time(NULL));
@@ -39,8 +39,10 @@ int main() {
 
             /* Выделение динамической памяти под матрицу */
             M = (int**)malloc(n * sizeof(int*));
-            for (i = 0; i < n; i++) {
-                M[i] = (int*)malloc(m * sizeof(int));
+            if (M != NULL) {
+                for (i = 0; i < n; i++) {
+                    *(M + i) = (int*)malloc(m * sizeof(int));
+                }
             }
 
             if (choice == 1) {
