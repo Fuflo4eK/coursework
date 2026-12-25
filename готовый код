@@ -57,6 +57,10 @@ int main() {
 
             printf("\nПолученная матрица:\n");
             printMatrix(M, n, m);
+            for (i = 0; i < n; i++) {
+            free(M[i]);
+            }
+            free(M);
         }
     } while (choice != 3);
 
